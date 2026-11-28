@@ -1,6 +1,7 @@
 #ifndef ACCOUNT_H
 #define ACCOUNT_H
 
+#include <iosfwd>
 #include <string>
 #include <vector>
 
@@ -31,6 +32,8 @@ public:
     void printHistory() const;
     bool save(const std::string& filename) const;
     bool load(const std::string& filename);
+    bool saveTo(std::ostream& out) const;
+    bool loadFrom(std::istream& in);
 };
 
 #endif
