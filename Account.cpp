@@ -1,6 +1,8 @@
 #include <fstream>
 #include <iomanip>
 #include <iostream>
+#include <limits>
+#include <sstream>
 #include "Account.h"
 
 Account::Account(const std::string& name, int accountNumber, double initialBalance)
@@ -62,19 +64,43 @@ void Account::printHistory() const {
     }
 }
 
-bool Account::save(const std::string& filename) const {
-    std::ofstream out(filename);
-    if (!out) {
-        return false;
-    }
-
+bool Account::saveTo(std::ostream& out) const {
     out << std::fixed << std::setprecision(2);
     out << name << "\n";
     out << accountNumber << " " << balance << "\n";
     for (const Transaction& t : history) {
         out << t.type << " " << t.amount << " " << t.balanceAfter << "\n";
     }
+    return static_cast<bool>(out);
+}
+
+bool Account::loadFrom(std::istream& in) {
+    if (!std::getline(in, name)) {
+        return false;
+    }
+    if (!(in >> accountNumber >> balance)) {
+        return false;
+    }
+    in.ignore(std::numeric_limits<std::streamsize>::max(), '\n');
+
+    history.clear();
+    std::string line;
+    while (std::getline(in, line) && line != "---") {
+        std::istringstream fields(line);
+        Transaction t;
+        if (fields >> t.type >> t.amount >> t.balanceAfter) {
+            history.push_back(t);
+        }
+    }
     return true;
+}
+
+bool Account::save(const std::string& filename) const {
+    std::ofstream out(filename);
+    if (!out) {
+        return false;
+    }
+    return saveTo(out);
 }
 
 bool Account::load(const std::string& filename) {
@@ -82,16 +108,5 @@ bool Account::load(const std::string& filename) {
     if (!in) {
         return false;   // no file yet, keep the current data
     }
-
-    std::getline(in, name);
-    if (!(in >> accountNumber >> balance)) {
-        return false;
-    }
-
-    history.clear();
-    Transaction t;
-    while (in >> t.type >> t.amount >> t.balanceAfter) {
-        history.push_back(t);
-    }
-    return true;
+    return loadFrom(in);
 }
