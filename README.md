@@ -1,4 +1,4 @@
-\# Bank Account Simulator
+﻿# Bank Account Simulator
 
 
 
@@ -6,19 +6,19 @@ A console bank simulator written in C++. You can open accounts, deposit, withdra
 
 
 
-\## Files
+## Files
 
 
 
-\- `Account.h` / `Account.cpp`: a single account, with its balance and transaction history
+- `Account.h` / `Account.cpp`: a single account, with its balance and transaction history
 
-\- `Bank.h` / `Bank.cpp`: a collection of accounts, with saving and loading
+- `Bank.h` / `Bank.cpp`: a collection of accounts, with saving and loading
 
-\- `main.cpp`: the menu the user interacts with
+- `main.cpp`: the menu the user interacts with
 
 
 
-\## Build and run
+## Build and run
 
 
 
@@ -36,7 +36,7 @@ g++ main.cpp Bank.cpp Account.cpp -o bank.exe
 
 
 
-\## Menu
+## Menu
 
 
 
@@ -60,7 +60,7 @@ g++ main.cpp Bank.cpp Account.cpp -o bank.exe
 
 
 
-\## Data file
+## Data file
 
 
 
@@ -76,7 +76,7 @@ Ayush More
 
 Deposit 50.00 550.00
 
-\---
+---
 
 Riya Shah
 
@@ -87,4 +87,5 @@ Riya Shah
 
 
 The file is listed in `.gitignore`, so personal data is never committed.
+
 
