@@ -28,6 +28,8 @@ public:
 
     bool deposit(double amount);
     bool withdraw(double amount);
+    bool sendTransfer(double amount);      // withdraws and records as TransferOut
+    bool receiveTransfer(double amount);   // deposits and records as TransferIn
 
     void printHistory() const;
     bool save(const std::string& filename) const;
