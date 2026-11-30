@@ -110,3 +110,20 @@ bool Account::load(const std::string& filename) {
     }
     return loadFrom(in);
 }
+bool Account::sendTransfer(double amount) {
+    if (amount <= 0 || amount > balance) {
+        return false;
+    }
+    balance -= amount;
+    history.push_back({"TransferOut", amount, balance});
+    return true;
+}
+
+bool Account::receiveTransfer(double amount) {
+    if (amount <= 0) {
+        return false;
+    }
+    balance += amount;
+    history.push_back({"TransferIn", amount, balance});
+    return true;
+}
