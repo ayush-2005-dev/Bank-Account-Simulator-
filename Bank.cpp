@@ -1,12 +1,29 @@
+#include <algorithm>
 #include <fstream>
 #include "Bank.h"
+
+void Bank::updateNextNumber() {
+    for (const Account& acc : accounts) {
+        if (acc.getAccountNumber() >= nextAccountNumber) {
+            nextAccountNumber = acc.getAccountNumber() + 1;
+        }
+    }
+}
 
 bool Bank::addAccount(const Account& acc) {
     if (findAccount(acc.getAccountNumber()) != nullptr) {
         return false;
     }
     accounts.push_back(acc);
+    updateNextNumber();
     return true;
+}
+
+int Bank::openAccount(const std::string& name, double startBalance) {
+    int number = nextAccountNumber;
+    accounts.push_back(Account(name, number, startBalance));
+    nextAccountNumber = number + 1;
+    return number;
 }
 
 Account* Bank::findAccount(int accountNumber) {
@@ -47,9 +64,10 @@ bool Bank::load(const std::string& filename) {
     while (true) {
         Account acc("", 0, 0.0);
         if (!acc.loadFrom(in)) {
-            break;   // no more blocks
+            break;
         }
         accounts.push_back(acc);
     }
+    updateNextNumber();
     return !accounts.empty();
 }

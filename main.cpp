@@ -47,22 +47,19 @@ int main() {
     if (bank.load(dataFile)) {
         std::cout << "Loaded " << bank.count() << " account(s).\n";
     } else {
-        std::cout << "No saved accounts found. Let's create one.\n";
         std::string name;
-        int number;
         double startBalance;
 
+        std::cout << "No saved accounts found. Let's create one.\n";
         std::cout << "Name: ";
-        std::getline(std::cin, name);
-        std::cout << "Account number: ";
-        std::cin >> number;
+        std::getline(std::cin >> std::ws, name);
         std::cout << "Starting balance: ";
         std::cin >> startBalance;
 
-        bank.addAccount(Account(name, number, startBalance));
+        int number = bank.openAccount(name, startBalance);
         changed = true;
+        std::cout << "Account opened. Your account number is " << number << ".\n";
     }
-
     int choice = 0;
     do {
         std::cout << "\n1. Open account\n"
@@ -80,33 +77,21 @@ int main() {
             continue;
         }
 
-        if (choice == 1) {
+              if (choice == 1) {
             std::string name;
-            int number;
             double startBalance;
             std::cout << "Name: ";
             std::getline(std::cin >> std::ws, name);
-            std::cout << "Account number: ";
-            if (!readInt(number)) {
-                std::cout << "Please enter a number.\n";
-                continue;
-            }
             std::cout << "Starting balance: ";
             if (!readAmount(startBalance)) {
                 std::cout << "Please enter a number.\n";
                 continue;
             }
-            if (bank.addAccount(Account(name, number, startBalance))) {
-                changed = true;
-                std::cout << "Account opened.\n";
-            } else {
-                std::cout << "That account number is already in use.\n";
-            }
+            int number = bank.openAccount(name, startBalance);
+            changed = true;
+            std::cout << "Account opened. Your account number is " << number << ".\n";
         } else if (choice >= 2 && choice <= 6) {
             Account* acc = chooseAccount(bank);
-            if (acc == nullptr) {
-                continue;
-            }
             if (choice == 2) {
                 double amount;
                 std::cout << "Amount: ";
