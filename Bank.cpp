@@ -71,3 +71,19 @@ bool Bank::load(const std::string& filename) {
     updateNextNumber();
     return !accounts.empty();
 }
+bool Bank::transfer(int fromNumber, int toNumber, double amount) {
+    if (fromNumber == toNumber) {
+        return false;
+    }
+    Account* from = findAccount(fromNumber);
+    Account* to = findAccount(toNumber);
+    if (from == nullptr || to == nullptr) {
+        return false;
+    }
+    if (amount <= 0 || amount > from->getBalance()) {
+        return false;
+    }
+    from->sendTransfer(amount);
+    to->receiveTransfer(amount);
+    return true;
+}

@@ -59,11 +59,32 @@ void testSaveAndLoad() {
     CHECK(loaded.openAccount("New", 0) == 1003);
     std::remove(file);
 }
+void testTransfers() {
+    Bank bank;
+    bank.openAccount("A", 100);
+    bank.openAccount("B", 50);
+
+    CHECK(bank.transfer(1001, 1002, 30));
+    CHECK(bank.findAccount(1001)->getBalance() == 70.0);
+    CHECK(bank.findAccount(1002)->getBalance() == 80.0);
+    CHECK(bank.findAccount(1001)->getHistory().back().type == "TransferOut");
+    CHECK(bank.findAccount(1002)->getHistory().back().type == "TransferIn");
+
+    CHECK(!bank.transfer(1001, 1001, 10));     // same account
+    CHECK(!bank.transfer(1001, 9999, 10));     // missing destination
+    CHECK(!bank.transfer(1001, 1002, 0));      // zero amount
+    CHECK(!bank.transfer(1001, 1002, 1000));   // insufficient funds
+    CHECK(bank.findAccount(1001)->getBalance() == 70.0);
+    CHECK(bank.findAccount(1002)->getBalance() == 80.0);
+    CHECK(bank.findAccount(1001)->getHistory().size() == 1);
+    CHECK(bank.findAccount(1002)->getHistory().size() == 1);
+}
 
 int main() {
     testAccountRules();
     testNumbering();
     testSaveAndLoad();
+    testTransfers();
 
     if (failures == 0) {
         std::cout << "All tests passed.\n";
