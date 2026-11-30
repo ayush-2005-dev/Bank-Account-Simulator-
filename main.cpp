@@ -60,6 +60,7 @@ int main() {
         changed = true;
         std::cout << "Account opened. Your account number is " << number << ".\n";
     }
+
     int choice = 0;
     do {
         std::cout << "\n1. Open account\n"
@@ -68,6 +69,7 @@ int main() {
                   << "4. Show balance\n"
                   << "5. Show history\n"
                   << "6. Account details\n"
+                  << "7. Transfer\n"
                   << "0. Exit\n"
                   << "Choice: ";
 
@@ -77,7 +79,7 @@ int main() {
             continue;
         }
 
-              if (choice == 1) {
+        if (choice == 1) {
             std::string name;
             double startBalance;
             std::cout << "Name: ";
@@ -90,8 +92,37 @@ int main() {
             int number = bank.openAccount(name, startBalance);
             changed = true;
             std::cout << "Account opened. Your account number is " << number << ".\n";
+
+        } else if (choice == 7) {
+            int fromNumber, toNumber;
+            double amount;
+            std::cout << "From account number: ";
+            if (!readInt(fromNumber)) {
+                std::cout << "Please enter a number.\n";
+                continue;
+            }
+            std::cout << "To account number: ";
+            if (!readInt(toNumber)) {
+                std::cout << "Please enter a number.\n";
+                continue;
+            }
+            std::cout << "Amount: ";
+            if (!readAmount(amount)) {
+                std::cout << "Please enter a number.\n";
+                continue;
+            }
+            if (bank.transfer(fromNumber, toNumber, amount)) {
+                changed = true;
+                std::cout << "Transfer successful.\n";
+            } else {
+                std::cout << "Transfer failed: check the account numbers, amount, and balance.\n";
+            }
+
         } else if (choice >= 2 && choice <= 6) {
             Account* acc = chooseAccount(bank);
+            if (acc == nullptr) {
+                continue;
+            }
             if (choice == 2) {
                 double amount;
                 std::cout << "Amount: ";
@@ -125,6 +156,7 @@ int main() {
                           << std::fixed << std::setprecision(2)
                           << "Balance: " << acc->getBalance() << "\n";
             }
+
         } else if (choice != 0) {
             std::cout << "Unknown option.\n";
         }
