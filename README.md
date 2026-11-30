@@ -1,4 +1,4 @@
-﻿# Bank Account Simulator
+# Bank Account Simulator
 
 A console bank simulator written in C++. You can open accounts, deposit, withdraw, transfer money between accounts, and view balances and transaction history. Data is saved to `account.txt` when you exit.
 
