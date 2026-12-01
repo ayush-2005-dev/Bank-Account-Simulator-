@@ -19,7 +19,7 @@ public:
     Account* findAccount(int accountNumber);
     bool transfer(int fromNumber, int toNumber, double amount);   // false if any rule fails
     std::size_t count() const;
-
+    bool correctAccountNumber(int oldNumber, int newNumber);   // false if any rule fails
     bool save(const std::string& filename) const;
     bool load(const std::string& filename);
 };
