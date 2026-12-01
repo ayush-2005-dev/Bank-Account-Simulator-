@@ -39,6 +39,31 @@ Account* chooseAccount(Bank& bank) {
     return acc;
 }
 
+// Keeps asking until a valid account is entered.
+// Returns nullptr if the user types 0 to cancel.
+Account* askAccount(Bank& bank, const std::string& prompt, int notThisNumber = -1) {
+    while (true) {
+        int number;
+        std::cout << prompt << " (0 to cancel): ";
+        if (!readInt(number)) {
+            std::cout << "Please enter a number.\n";
+            continue;
+        }
+        if (number == 0) {
+            return nullptr;
+        }
+        if (number == notThisNumber) {
+            std::cout << "Cannot transfer to the same account.\n";
+            continue;
+        }
+        Account* acc = bank.findAccount(number);
+        if (acc != nullptr) {
+            return acc;
+        }
+        std::cout << "No account with that number. Try again.\n";
+    }
+}
+
 int main() {
     const std::string dataFile = "account.txt";
     Bank bank;
@@ -94,28 +119,58 @@ int main() {
             std::cout << "Account opened. Your account number is " << number << ".\n";
 
         } else if (choice == 7) {
-            int fromNumber, toNumber;
+            Account* from = askAccount(bank, "From account number");
+            if (from == nullptr) {
+                std::cout << "Transfer cancelled.\n";
+                continue;
+            }
+
+            Account* to = askAccount(bank, "To account number", from->getAccountNumber());
+            if (to == nullptr) {
+                std::cout << "Transfer cancelled.\n";
+                continue;
+            }
+
             double amount;
-            std::cout << "From account number: ";
-            if (!readInt(fromNumber)) {
-                std::cout << "Please enter a number.\n";
+            while (true) {
+                std::cout << "Amount (0 to cancel): ";
+                if (!readAmount(amount)) {
+                    std::cout << "Please enter a number.\n";
+                    continue;
+                }
+                if (amount < 0) {
+                    std::cout << "Amount must be positive.\n";
+                    continue;
+                }
+                if (amount > from->getBalance()) {
+                    std::cout << "Insufficient balance.\n";
+                    continue;
+                }
+                break;
+            }
+            if (amount == 0) {
+                std::cout << "Transfer cancelled.\n";
                 continue;
             }
-            std::cout << "To account number: ";
-            if (!readInt(toNumber)) {
-                std::cout << "Please enter a number.\n";
-                continue;
-            }
-            std::cout << "Amount: ";
-            if (!readAmount(amount)) {
-                std::cout << "Please enter a number.\n";
-                continue;
-            }
-            if (bank.transfer(fromNumber, toNumber, amount)) {
-                changed = true;
-                std::cout << "Transfer successful.\n";
+
+            // Show who will receive the money so a wrong digit is easy to spot
+            std::cout << std::fixed << std::setprecision(2)
+                      << "\nTransfer " << amount << " from " << from->getName()
+                      << " to " << to->getName()
+                      << " (account " << to->getAccountNumber() << ")\n"
+                      << "Confirm? (y/n): ";
+            char confirm;
+            std::cin >> confirm;
+
+            if (confirm == 'y' || confirm == 'Y') {
+                if (bank.transfer(from->getAccountNumber(), to->getAccountNumber(), amount)) {
+                    changed = true;
+                    std::cout << "Transfer successful.\n";
+                } else {
+                    std::cout << "Transfer failed.\n";
+                }
             } else {
-                std::cout << "Transfer failed: check the account numbers, amount, and balance.\n";
+                std::cout << "Transfer cancelled.\n";
             }
 
         } else if (choice >= 2 && choice <= 6) {
