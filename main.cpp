@@ -84,6 +84,7 @@ int main() {
                   << "5. Show history\n"
                   << "6. Account details\n"
                   << "7. Transfer\n"
+                  << "8. Correct an account number\n"
                   << "0. Exit\n"
                   << "Choice: ";
 
@@ -151,6 +152,32 @@ int main() {
                 std::cout << "Transfer successful.\n";
             } else {
                 std::cout << "Transfer failed: check the amount and balance.\n";
+            }
+
+        } else if (choice == 8) {
+            int oldNumber, newNumber;
+            std::cout << "Current (wrong) account number: ";
+            if (!readInt(oldNumber)) {
+                std::cout << "Please enter a number.\n";
+                continue;
+            }
+            Account* acc = bank.findAccount(oldNumber);
+            if (acc == nullptr) {
+                std::cout << "No account with that number.\n";
+                continue;
+            }
+            std::cout << "Found: " << acc->getName() << ". Correct account number: ";
+            if (!readInt(newNumber)) {
+                std::cout << "Please enter a number.\n";
+                continue;
+            }
+            if (bank.correctAccountNumber(oldNumber, newNumber)) {
+                changed = true;
+                std::cout << "Account number changed from " << oldNumber
+                          << " to " << newNumber << ".\n";
+            } else {
+                std::cout << "Correction failed: the new number must be positive, different, "
+                          << "and not used by another account.\n";
             }
 
         } else if (choice >= 2 && choice <= 6) {

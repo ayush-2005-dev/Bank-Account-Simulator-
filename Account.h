@@ -23,6 +23,7 @@ public:
 
     std::string getName() const;
     int getAccountNumber() const;
+    void setAccountNumber(int newNumber);
     double getBalance() const;
     const std::vector<Transaction>& getHistory() const;
 

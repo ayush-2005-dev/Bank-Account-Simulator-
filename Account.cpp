@@ -127,3 +127,7 @@ bool Account::receiveTransfer(double amount) {
     history.push_back({"TransferIn", amount, balance});
     return true;
 }
+
+void Account::setAccountNumber(int newNumber) {
+    accountNumber = newNumber;
+}
