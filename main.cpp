@@ -24,7 +24,16 @@ bool readInt(int& value) {
     return false;
 }
 
-// Asks for an account number and returns the matching account, or nullptr.
+// Shows the account's name and number and asks the user to confirm it.
+bool confirmAccount(const Account& acc) {
+    std::cout << "Found: " << acc.getName() << " (#" << acc.getAccountNumber()
+              << "). Is this the right account? (y/n): ";
+    std::string answer;
+    std::cin >> answer;
+    return answer == "y" || answer == "Y";
+}
+
+// Asks for an account number, finds the account, and confirms it with the user.
 Account* chooseAccount(Bank& bank) {
     int number;
     std::cout << "Account number: ";
@@ -35,6 +44,11 @@ Account* chooseAccount(Bank& bank) {
     Account* acc = bank.findAccount(number);
     if (acc == nullptr) {
         std::cout << "No account with that number.\n";
+        return nullptr;
+    }
+    if (!confirmAccount(*acc)) {
+        std::cout << "Cancelled. Please enter the account number again.\n";
+        return nullptr;
     }
     return acc;
 }
@@ -96,16 +110,37 @@ int main() {
         } else if (choice == 7) {
             int fromNumber, toNumber;
             double amount;
+
             std::cout << "From account number: ";
             if (!readInt(fromNumber)) {
                 std::cout << "Please enter a number.\n";
                 continue;
             }
+            Account* from = bank.findAccount(fromNumber);
+            if (from == nullptr) {
+                std::cout << "No account with that number.\n";
+                continue;
+            }
+            if (!confirmAccount(*from)) {
+                std::cout << "Cancelled. Transfer not made.\n";
+                continue;
+            }
+
             std::cout << "To account number: ";
             if (!readInt(toNumber)) {
                 std::cout << "Please enter a number.\n";
                 continue;
             }
+            Account* to = bank.findAccount(toNumber);
+            if (to == nullptr) {
+                std::cout << "No account with that number.\n";
+                continue;
+            }
+            if (!confirmAccount(*to)) {
+                std::cout << "Cancelled. Transfer not made.\n";
+                continue;
+            }
+
             std::cout << "Amount: ";
             if (!readAmount(amount)) {
                 std::cout << "Please enter a number.\n";
@@ -115,7 +150,7 @@ int main() {
                 changed = true;
                 std::cout << "Transfer successful.\n";
             } else {
-                std::cout << "Transfer failed: check the account numbers, amount, and balance.\n";
+                std::cout << "Transfer failed: check the amount and balance.\n";
             }
 
         } else if (choice >= 2 && choice <= 6) {
