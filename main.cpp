@@ -24,7 +24,16 @@ bool readInt(int& value) {
     return false;
 }
 
-// Asks for an account number and returns the matching account, or nullptr.
+// Shows the account's name and number and asks the user to confirm it.
+bool confirmAccount(const Account& acc) {
+    std::cout << "Found: " << acc.getName() << " (#" << acc.getAccountNumber()
+              << "). Is this the right account? (y/n): ";
+    std::string answer;
+    std::cin >> answer;
+    return answer == "y" || answer == "Y";
+}
+
+// Asks for an account number, finds the account, and confirms it with the user.
 Account* chooseAccount(Bank& bank) {
     int number;
     std::cout << "Account number: ";
@@ -35,6 +44,11 @@ Account* chooseAccount(Bank& bank) {
     Account* acc = bank.findAccount(number);
     if (acc == nullptr) {
         std::cout << "No account with that number.\n";
+        return nullptr;
+    }
+    if (!confirmAccount(*acc)) {
+        std::cout << "Cancelled. Please enter the account number again.\n";
+        return nullptr;
     }
     return acc;
 }
@@ -95,6 +109,7 @@ int main() {
                   << "5. Show history\n"
                   << "6. Account details\n"
                   << "7. Transfer\n"
+                  << "8. Correct an account number\n"
                   << "0. Exit\n"
                   << "Choice: ";
 
@@ -171,6 +186,32 @@ int main() {
                 }
             } else {
                 std::cout << "Transfer cancelled.\n";
+            }
+
+        } else if (choice == 8) {
+            int oldNumber, newNumber;
+            std::cout << "Current (wrong) account number: ";
+            if (!readInt(oldNumber)) {
+                std::cout << "Please enter a number.\n";
+                continue;
+            }
+            Account* acc = bank.findAccount(oldNumber);
+            if (acc == nullptr) {
+                std::cout << "No account with that number.\n";
+                continue;
+            }
+            std::cout << "Found: " << acc->getName() << ". Correct account number: ";
+            if (!readInt(newNumber)) {
+                std::cout << "Please enter a number.\n";
+                continue;
+            }
+            if (bank.correctAccountNumber(oldNumber, newNumber)) {
+                changed = true;
+                std::cout << "Account number changed from " << oldNumber
+                          << " to " << newNumber << ".\n";
+            } else {
+                std::cout << "Correction failed: the new number must be positive, different, "
+                          << "and not used by another account.\n";
             }
 
         } else if (choice >= 2 && choice <= 6) {

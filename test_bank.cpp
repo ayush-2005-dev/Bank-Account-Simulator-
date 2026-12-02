@@ -79,12 +79,29 @@ void testTransfers() {
     CHECK(bank.findAccount(1001)->getHistory().size() == 1);
     CHECK(bank.findAccount(1002)->getHistory().size() == 1);
 }
+void testCorrectAccountNumber() {
+    Bank bank;
+    bank.openAccount("A", 10);     // 1001
+    bank.openAccount("B", 10);     // 1002
+
+    CHECK(bank.correctAccountNumber(1001, 2001));
+    CHECK(bank.findAccount(1001) == nullptr);
+    CHECK(bank.findAccount(2001) != nullptr);
+    CHECK(bank.findAccount(2001)->getName() == "A");
+    CHECK(!bank.correctAccountNumber(2001, 1002));   // 1002 is taken
+    CHECK(!bank.correctAccountNumber(2001, 2001));   // same number
+    CHECK(!bank.correctAccountNumber(9999, 3001));   // no such account
+    CHECK(!bank.correctAccountNumber(2001, 0));      // invalid number
+    CHECK(bank.findAccount(2001) != nullptr);
+    CHECK(bank.findAccount(1002) != nullptr);
+}
 
 int main() {
     testAccountRules();
     testNumbering();
     testSaveAndLoad();
     testTransfers();
+    testCorrectAccountNumber();
 
     if (failures == 0) {
         std::cout << "All tests passed.\n";

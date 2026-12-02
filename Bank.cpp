@@ -87,3 +87,19 @@ bool Bank::transfer(int fromNumber, int toNumber, double amount) {
     to->receiveTransfer(amount);
     return true;
 }
+
+bool Bank::correctAccountNumber(int oldNumber, int newNumber) {
+    if (newNumber <= 0 || oldNumber == newNumber) {
+        return false;
+    }
+    Account* acc = findAccount(oldNumber);
+    if (acc == nullptr) {
+        return false;
+    }
+    if (findAccount(newNumber) != nullptr) {
+        return false;   // the new number belongs to another account
+    }
+    acc->setAccountNumber(newNumber);
+    updateNextNumber();
+    return true;
+}
