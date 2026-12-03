@@ -24,49 +24,60 @@ bool readInt(int& value) {
     return false;
 }
 
-// Asks for an account number twice. If the two entries differ, the process stops
-// and returns nullptr. Otherwise it shows the holder's name and asks for confirmation.
-Account* askAccount(Bank& bank, const std::string& prompt, int notThisNumber = -1) {
-    int first, second;
-    std::cout << prompt << " (0 to cancel): ";
-    if (!readInt(first)) {
+// Shows the account's name and number and asks the user to confirm it.
+bool confirmAccount(const Account& acc) {
+    std::cout << "Found: " << acc.getName() << " (#" << acc.getAccountNumber()
+              << "). Is this the right account? (y/n): ";
+    std::string answer;
+    std::cin >> answer;
+    return answer == "y" || answer == "Y";
+}
+
+// Asks for an account number, finds the account, and confirms it with the user.
+Account* chooseAccount(Bank& bank) {
+    int number;
+    std::cout << "Account number: ";
+    if (!readInt(number)) {
         std::cout << "Please enter a number.\n";
         return nullptr;
     }
-    if (first == 0) {
-        return nullptr;
-    }
-
-    std::cout << "Enter the account number again: ";
-    if (!readInt(second)) {
-        std::cout << "Please enter a number.\n";
-        return nullptr;
-    }
-    if (first != second) {
-        std::cout << "The two account numbers don't match. Process stopped.\n";
-        return nullptr;
-    }
-    if (first == notThisNumber) {
-        std::cout << "Cannot transfer to the same account.\n";
-        return nullptr;
-    }
-
-    Account* acc = bank.findAccount(first);
+    Account* acc = bank.findAccount(number);
     if (acc == nullptr) {
         std::cout << "No account with that number.\n";
         return nullptr;
     }
-
-    std::cout << "Account holder: " << acc->getName() << "\n"
-              << "Is this your account? (y/n): ";
-    std::string answer;
-    std::cin >> answer;
-    if (answer == "y" || answer == "Y") {
-        return acc;
+    if (!confirmAccount(*acc)) {
+        std::cout << "Cancelled. Please enter the account number again.\n";
+        return nullptr;
     }
-    std::cout << "Not confirmed. Process stopped.\n";
-    return nullptr;
+    return acc;
 }
+
+// Keeps asking until a valid account is entered.
+// Returns nullptr if the user types 0 to cancel.
+Account* askAccount(Bank& bank, const std::string& prompt, int notThisNumber = -1) {
+    while (true) {
+        int number;
+        std::cout << prompt << " (0 to cancel): ";
+        if (!readInt(number)) {
+            std::cout << "Please enter a number.\n";
+            continue;
+        }
+        if (number == 0) {
+            return nullptr;
+        }
+        if (number == notThisNumber) {
+            std::cout << "Cannot transfer to the same account.\n";
+            continue;
+        }
+        Account* acc = bank.findAccount(number);
+        if (acc != nullptr) {
+            return acc;
+        }
+        std::cout << "No account with that number. Try again.\n";
+    }
+}
+
 int main() {
     const std::string dataFile = "account.txt";
     Bank bank;
@@ -157,6 +168,7 @@ int main() {
                 continue;
             }
 
+            // Show who will receive the money so a wrong digit is easy to spot
             std::cout << std::fixed << std::setprecision(2)
                       << "\nTransfer " << amount << " from " << from->getName()
                       << " to " << to->getName()
@@ -203,9 +215,8 @@ int main() {
             }
 
         } else if (choice >= 2 && choice <= 6) {
-            Account* acc = askAccount(bank, "Account number");
+            Account* acc = chooseAccount(bank);
             if (acc == nullptr) {
-                std::cout << "Cancelled.\n";
                 continue;
             }
             if (choice == 2) {
