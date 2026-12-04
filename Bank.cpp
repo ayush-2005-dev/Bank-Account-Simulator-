@@ -19,9 +19,9 @@ bool Bank::addAccount(const Account& acc) {
     return true;
 }
 
-int Bank::openAccount(const std::string& name, double startBalance) {
+int Bank::openAccount(const std::string& name, double startBalance, const std::string& pin) {
     int number = nextAccountNumber;
-    accounts.push_back(Account(name, number, startBalance));
+    accounts.push_back(Account(name, number, startBalance, pin));
     nextAccountNumber = number + 1;
     return number;
 }
