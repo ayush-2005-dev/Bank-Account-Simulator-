@@ -142,3 +142,7 @@ void Account::setAccountNumber(int newNumber) {
 bool Account::checkPin(const std::string& attempt) const {
     return attempt == pin;
 }
+
+void Account::setPin(const std::string& newPin) {
+    pin = newPin;
+}

@@ -128,6 +128,7 @@ int main() {
                   << "6. Account details\n"
                   << "7. Transfer\n"
                   << "8. Correct an account number\n"
+                  << "9. Change PIN\n"
                   << "0. Exit\n"
                   << "Choice: ";
 
@@ -232,7 +233,18 @@ int main() {
                           << "and not used by another account.\n";
             }
 
-        } else if (choice >= 2 && choice <= 6) {
+                } else if (choice == 9) {
+            Account* acc = askAccount(bank, "Account number");
+            if (acc == nullptr) {
+                std::cout << "Cancelled.\n";
+                continue;
+            }
+            std::cout << "New ";
+            std::string newPin = readNewPin();
+            acc->setPin(newPin);
+            changed = true;
+            std::cout << "PIN changed.\n";
+            } else if (choice >= 2 && choice <= 6) {
             Account* acc = askAccount(bank, "Account number");
             if (acc == nullptr) {
                 std::cout << "Cancelled.\n";
