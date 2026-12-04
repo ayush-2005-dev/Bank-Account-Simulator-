@@ -5,8 +5,9 @@
 #include <sstream>
 #include "Account.h"
 
-Account::Account(const std::string& name, int accountNumber, double initialBalance)
-    : name(name), accountNumber(accountNumber), balance(initialBalance) {}
+Account::Account(const std::string& name, int accountNumber, double initialBalance,
+                 const std::string& pin)
+    : name(name), accountNumber(accountNumber), balance(initialBalance), pin(pin) {}
 
 std::string Account::getName() const {
     return name;
@@ -67,7 +68,7 @@ void Account::printHistory() const {
 bool Account::saveTo(std::ostream& out) const {
     out << std::fixed << std::setprecision(2);
     out << name << "\n";
-    out << accountNumber << " " << balance << "\n";
+    out << accountNumber << " " << balance << " " << pin << "\n";
     for (const Transaction& t : history) {
         out << t.type << " " << t.amount << " " << t.balanceAfter << "\n";
     }
@@ -78,17 +79,24 @@ bool Account::loadFrom(std::istream& in) {
     if (!std::getline(in, name)) {
         return false;
     }
-    if (!(in >> accountNumber >> balance)) {
+    std::string header;
+    if (!std::getline(in, header)) {
         return false;
     }
-    in.ignore(std::numeric_limits<std::streamsize>::max(), '\n');
+    std::istringstream fields(header);
+    if (!(fields >> accountNumber >> balance)) {
+        return false;
+    }
+    if (!(fields >> pin)) {
+        pin = "0000";   // older files have no PIN
+    }
 
     history.clear();
     std::string line;
     while (std::getline(in, line) && line != "---") {
-        std::istringstream fields(line);
+        std::istringstream entry(line);
         Transaction t;
-        if (fields >> t.type >> t.amount >> t.balanceAfter) {
+        if (entry >> t.type >> t.amount >> t.balanceAfter) {
             history.push_back(t);
         }
     }
@@ -130,4 +138,7 @@ bool Account::receiveTransfer(double amount) {
 
 void Account::setAccountNumber(int newNumber) {
     accountNumber = newNumber;
+}
+bool Account::checkPin(const std::string& attempt) const {
+    return attempt == pin;
 }
