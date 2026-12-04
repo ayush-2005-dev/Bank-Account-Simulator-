@@ -29,6 +29,7 @@ public:
     const std::vector<Transaction>& getHistory() const;
 
     bool checkPin(const std::string& attempt) const;
+    void setPin(const std::string& newPin);
     void setAccountNumber(int newNumber);
 
     bool deposit(double amount);
