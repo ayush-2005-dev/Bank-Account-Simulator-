@@ -14,12 +14,14 @@ private:
     void updateNextNumber();
 
 public:
-    bool addAccount(const Account& acc);   // false if the number is already used
-    int openAccount(const std::string& name, double startBalance);   // returns the new number
+    bool addAccount(const Account& acc);
+    int openAccount(const std::string& name, double startBalance, const std::string& pin = "0000");
     Account* findAccount(int accountNumber);
-    bool transfer(int fromNumber, int toNumber, double amount);   // false if any rule fails
     std::size_t count() const;
-    bool correctAccountNumber(int oldNumber, int newNumber);   // false if any rule fails
+
+    bool correctAccountNumber(int oldNumber, int newNumber);
+    bool transfer(int fromNumber, int toNumber, double amount);
+
     bool save(const std::string& filename) const;
     bool load(const std::string& filename);
 };
