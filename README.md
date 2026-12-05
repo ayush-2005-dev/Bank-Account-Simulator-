@@ -1,4 +1,4 @@
-\# Bank Account Simulator
+﻿# Bank Account Simulator
 
 
 
@@ -6,21 +6,21 @@ A console bank simulator written in C++. You can open accounts, deposit, withdra
 
 
 
-\## Files
+## Files
 
 
 
-\- `Account.h` / `Account.cpp`: a single account, with its balance, PIN, and transaction history
+- `Account.h` / `Account.cpp`: a single account, with its balance, PIN, and transaction history
 
-\- `Bank.h` / `Bank.cpp`: a collection of accounts, with numbering, transfers, and saving and loading
+- `Bank.h` / `Bank.cpp`: a collection of accounts, with numbering, transfers, and saving and loading
 
-\- `main.cpp`: the menu the user interacts with
+- `main.cpp`: the menu the user interacts with
 
-\- `test\_bank.cpp`: tests for the account rules, numbering, saving and loading, transfers, and account number correction
+- `test\_bank.cpp`: tests for the account rules, numbering, saving and loading, transfers, and account number correction
 
 
 
-\## Build and run
+## Build and run
 
 
 
@@ -38,7 +38,7 @@ g++ main.cpp Bank.cpp Account.cpp -o bank.exe
 
 
 
-\## Run the tests
+## Run the tests
 
 
 
@@ -56,7 +56,7 @@ You should see `All tests passed.`
 
 
 
-\## Checking an account
+## Checking an account
 
 
 
@@ -76,7 +76,7 @@ Every action on an account uses these checks, including deposits, withdrawals, b
 
 
 
-\## Menu
+## Menu
 
 
 
@@ -106,7 +106,7 @@ Every action on an account uses these checks, including deposits, withdrawals, b
 
 
 
-\## PINs
+## PINs
 
 
 
@@ -118,19 +118,19 @@ PINs are stored as plain text in `account.txt`. This is fine for a practice proj
 
 
 
-\## Transfers
+## Transfers
 
 
 
 A transfer needs a source account, a destination account, and a positive amount. The transfer is rejected, and no balances change, if:
 
-\- the two account numbers are the same
+- the two account numbers are the same
 
-\- either account doesn't exist
+- either account doesn't exist
 
-\- the amount is zero or negative
+- the amount is zero or negative
 
-\- the source account doesn't have enough money
+- the source account doesn't have enough money
 
 
 
@@ -138,7 +138,7 @@ Before the money moves, the program shows the amount and both account holders an
 
 
 
-\## Data file
+## Data file
 
 
 
@@ -154,7 +154,7 @@ Alpha
 
 TransferOut 40.00 60.00
 
-\---
+---
 
 Beta
 
@@ -167,4 +167,5 @@ TransferIn 40.00 40.00
 
 
 The file is listed in `.gitignore`, so personal data is never committed.
+
 
